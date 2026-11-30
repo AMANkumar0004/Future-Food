@@ -9,6 +9,7 @@ import MainLayout from '../../layouts/MainLayout.astro';
 import ProductCard from '../../components/ProductCard.astro';
 import Stars from '../../components/Stars.astro';
 import SocialIcon from '../../components/SocialIcon.astro';
+import WatchStoryLink from '../../components/WatchStoryLink.astro';
 import { categoryLabel, formatINR, products, relatedProducts, type Product } from '../../data/products';
 import { pack, photo } from '../../lib/images';
 import { whatsappLink } from '../../consts';
@@ -123,6 +124,7 @@ const views = [
           </button>
         </div>
         <div class="mt-3" data-hero-fade>
+          <WatchStoryLink productSlug={product.slug} productName={product.name} class="mb-3 w-full" />
           {
             wa ? (
               <a href={wa} target="_blank" rel="noopener noreferrer" class="btn btn-outline w-full">

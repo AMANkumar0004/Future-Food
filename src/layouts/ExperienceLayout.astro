@@ -1,0 +1,38 @@
+---
+/**
+ * Bare, dark shell for pages opened from packaging QR codes. It deliberately
+ * loads no navigation, imagery, catalogue data or animation libraries.
+ */
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/manrope/index.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+}
+const { title, description, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en-IN" style="background:#07100b">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical.href} />}
+    <meta name="theme-color" content="#07100b" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="video.other" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+  </head>
+  <body class="m-0">
+    <slot />
+  </body>
+</html>

@@ -10,7 +10,11 @@
 | `npm run dev`     | Start the dev server at `localhost:4321`      |
 | `npm run check`   | Type-check `.astro` and `.ts` files           |
 | `npm run build`   | Build the site into `dist/`                   |
-| `npm run preview` | Serve the built site locally                  |
+| `npm run videos:check` | Report and validate the product videos |
+| `npm run videos:prepare -- <slug> <file>` | Encode a master video for the web |
+| `npm run videos:storyboards` | Regenerate `docs/STORYBOARDS.md` |
+
+`astro preview` is not supported by the Vercel adapter. Use `npm run dev` locally, or a Vercel preview deployment to check a production build.
 
 ## Pages
 
@@ -22,11 +26,33 @@
 | `/our-story`       | Brand story, values, team and process                    |
 | `/contact`         | Contact form and FAQs                                    |
 | `/credits`         | Photo attribution (required by the image licences)       |
+| `/experience/<slug>` | QR destination: one "From Farm to Food" video, nothing else |
+| `/admin/qr-codes`  | Password-protected QR code previews, downloads and print sheet |
 | `404`              | Custom not-found page                                    |
+
+## From Farm to Food
+
+Every product card has **Watch the Story**, which opens a video popup. The same video has its own page for the QR code on the packet.
+
+**No videos or audio are included yet**, so each story shows a "still being filmed" state. See [docs/VIDEOS.md](docs/VIDEOS.md) for how to add them and [docs/STORYBOARDS.md](docs/STORYBOARDS.md) for the shooting plan.
+
+## Environment variables
+
+| Variable | Needed for |
+| :--- | :--- |
+| `PUBLIC_SITE_URL` | Canonical URLs and the QR codes. Your permanent production address. |
+| `ADMIN_PASSWORD` | `/admin/qr-codes` (12+ characters; disabled without it). |
+| `ADMIN_USER` | Admin sign-in name, default `admin`. |
+| `PUBLIC_CONTACT_ENDPOINT`, `PUBLIC_NEWSLETTER_ENDPOINT` | Sending the forms. |
+
+On Vercel add them under **Settings → Environment Variables** and redeploy.
 
 ## Structure
 
 ```text
+docs/           video guide and storyboards
+public/         videos/ and audio/ (empty until you add files)
+scripts/        video encoding and checking
 src/
   assets/       photos/ (openly licensed) and packs/ (packaging concepts)
   components/   reusable Astro components
@@ -44,7 +70,8 @@ src/
 Everything below is placeholder or sample content.
 
 - [ ] **Contact and social details:** edit `src/consts.ts`. Add `CONTACT.whatsapp` (digits with country code) to switch on the WhatsApp buttons and WhatsApp checkout.
-- [ ] **Domain:** set the `SITE_URL` environment variable when building. It drives canonical links, Open Graph tags, `robots.txt` and the sitemap.
+- [ ] **Domain:** set `PUBLIC_SITE_URL`. It drives canonical links, Open Graph tags, `robots.txt`, the sitemap and the printed QR codes.
+- [ ] **Videos and QR codes:** add real videos, then scan a printed proof of every code before ordering packaging.
 - [ ] **Forms:** set `PUBLIC_CONTACT_ENDPOINT` and `PUBLIC_NEWSLETTER_ENDPOINT` (see `.env.example`). Without them the forms validate input and tell the visitor that nothing was sent.
 - [ ] **Products:** prices, ratings, review counts, weights, ingredients and usage notes in `src/data/products.ts`.
 - [ ] **Claims:** substantiate "organic", "100% natural" and the other claims, and add any licence details your business must display.

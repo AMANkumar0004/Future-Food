@@ -1,0 +1,168 @@
+---
+/** Website popup. Opened by any link carrying data-watch-story="<slug>". */
+import X from '@lucide/astro/icons/x';
+import StoryPlayer from './StoryPlayer.astro';
+import { stories } from '../data/stories';
+import { toPlayerStory } from '../lib/stories';
+
+const data = JSON.stringify(stories.map(toPlayerStory)).replace(/</g, '\\u003c');
+---
+
+<dialog id="story-dialog" class="story-dialog" aria-labelledby="story-dialog-title">
+  <div class="sd-scrim" data-story-close aria-hidden="true"></div>
+  <div class="sd-scroll" data-story-outside>
+    <div class="sd-panel">
+      <div class="sd-head">
+        <div class="min-w-0">
+          <p class="sd-kicker">From Farm to Food</p>
+          <h2 id="story-dialog-title" class="sd-title" data-dialog-title></h2>
+          <p class="sd-meta">
+            <span data-dialog-name></span>
+            <span aria-hidden="true">·</span>
+            <span class="sd-duration"><span data-dialog-duration></span> sec</span>
+          </p>
+        </div>
+        <button type="button" class="sd-close" data-story-close aria-label="Close video" autofocus>
+          <X size={22} aria-hidden="true" />
+        </button>
+      </div>
+      <StoryPlayer extended />
+      <p class="sd-description" data-dialog-description></p>
+    </div>
+  </div>
+</dialog>
+
+<script type="application/json" id="ff-stories" is:inline set:html={data} />
+
+<style is:global>
+  .story-dialog {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: #f5f0e5;
+    overflow: hidden;
+  }
+  .story-dialog::backdrop {
+    background: transparent;
+  }
+  .sd-scrim {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 35%, rgb(35 61 44 / 0.9), rgb(4 10 7 / 0.96) 70%);
+    backdrop-filter: blur(14px);
+  }
+  .sd-scroll {
+    position: relative;
+    display: flex;
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: clamp(0.75rem, 3vw, 2rem);
+  }
+  .sd-panel {
+    /* As large as possible while the 16:9 player still fits the screen height. */
+    width: min(100%, 76rem, max(34rem, calc((100dvh - 20.5rem) * 16 / 9)));
+    margin: auto;
+    overflow: hidden;
+    border-radius: 1.75rem;
+    border: 1px solid rgb(245 240 229 / 0.12);
+    background: #0b1610;
+    box-shadow: 0 40px 100px -30px rgb(0 0 0 / 0.8);
+  }
+  .sd-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1rem 0.9rem 1.25rem;
+  }
+  .sd-kicker {
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: #c18a52;
+  }
+  .sd-title {
+    margin-top: 0.2rem;
+    font-size: clamp(1.25rem, 2.6vw, 2rem);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+  .sd-meta {
+    margin-top: 0.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: rgb(245 240 229 / 0.7);
+  }
+  .sd-close {
+    display: grid;
+    width: 2.9rem;
+    height: 2.9rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 999px;
+    border: 1px solid rgb(245 240 229 / 0.25);
+    transition:
+      background-color 0.3s,
+      color 0.3s,
+      rotate 0.4s var(--ease-organic);
+  }
+  .sd-close:hover {
+    background: #f5f0e5;
+    color: #233d2c;
+    rotate: 90deg;
+  }
+  .sd-close:focus-visible {
+    outline: 2px solid #c18a52;
+  }
+  .sd-description {
+    border-top: 1px solid rgb(245 240 229 / 0.1);
+    padding: 0.85rem 1.25rem 1.1rem;
+    font-size: 0.85rem;
+    color: rgb(245 240 229 / 0.7);
+  }
+  /* With room to spare, the sound button floats over the picture. */
+  @media (min-width: 640px) {
+    .story-dialog .sp-sound-cta {
+      position: absolute;
+      bottom: 1rem;
+      left: 50%;
+      margin: 0;
+      translate: -50% 0;
+      white-space: nowrap;
+    }
+  }
+  @media (max-height: 560px) {
+    .sd-description,
+    .sd-meta {
+      display: none;
+    }
+    .sd-head {
+      padding-block: 0.5rem;
+    }
+    .sd-panel {
+      width: min(100%, max(20rem, calc((100dvh - 12rem) * 16 / 9)));
+    }
+    .story-dialog .sp-progress {
+      margin-top: 0.4rem;
+    }
+    .story-dialog .sp-controls {
+      padding-block: 0;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/story-dialog';
+</script>

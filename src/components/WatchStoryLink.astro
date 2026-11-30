@@ -1,0 +1,37 @@
+---
+/** Opens the popup; without JavaScript it goes to the experience page. */
+import Play from '@lucide/astro/icons/play';
+import { experiencePath, storyForProduct } from '../data/stories';
+import { isReady } from '../lib/stories';
+
+interface Props {
+  productSlug: string;
+  productName: string;
+  class?: string;
+}
+const { productSlug, productName, class: className = '' } = Astro.props;
+const story = storyForProduct(productSlug);
+---
+
+{
+  story && (
+    <a
+      href={experiencePath(story)}
+      data-watch-story={story.slug}
+      aria-haspopup="dialog"
+      class:list={[
+        'group/watch flex min-h-11 items-center gap-2.5 rounded-full bg-beige/70 py-1.5 pr-3.5 pl-1.5 text-[0.8rem] font-extrabold text-forest-800 transition-colors duration-300 hover:bg-forest-800 hover:text-cream',
+        className,
+      ]}
+    >
+      <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-terracotta text-cream-50 transition-[scale] duration-300 group-hover/watch:scale-110">
+        <Play size={13} fill="currentColor" class="ml-0.5" aria-hidden="true" />
+      </span>
+      <span class="whitespace-nowrap">Watch the Story</span>
+      <span class="sr-only">: {productName}</span>
+      <span class="ml-auto text-[0.68rem] font-bold whitespace-nowrap opacity-75">
+        {isReady(story) ? `${story.duration} sec` : 'Soon'}
+      </span>
+    </a>
+  )
+}

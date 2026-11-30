@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Plus from '@lucide/astro/icons/plus';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Stars from './Stars.astro';
+import WatchStoryLink from './WatchStoryLink.astro';
 import { categoryLabel, formatINR, type Product } from '../data/products';
 import { pack, photo } from '../lib/images';
 
@@ -75,6 +76,7 @@ const sizes = '(min-width: 1280px) 300px, (min-width: 1024px) 31vw, (min-width: 
           <span class="sr-only">: {product.name}</span>
         </button>
       </div>
+      <WatchStoryLink productSlug={product.slug} productName={product.name} class="mt-2 w-full" />
     </div>
   </div>
 </article>

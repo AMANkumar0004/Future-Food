@@ -8,6 +8,7 @@ import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
 import CartDrawer from '../components/CartDrawer.astro';
 import SearchDialog from '../components/SearchDialog.astro';
+import StoryDialog from '../components/StoryDialog.astro';
 import FloatingActions from '../components/FloatingActions.astro';
 import { SITE, SOCIAL } from '../consts';
 import { categoryLabel, products } from '../data/products';
@@ -106,6 +107,7 @@ const organisation = {
           addEventListener(type, (event) => {
             event.viewTransition?.ready.catch(() => {});
             event.viewTransition?.finished.catch(() => {});
+            event.viewTransition?.updateCallbackDone.catch(() => {});
           });
         }
         if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
@@ -131,6 +133,7 @@ const organisation = {
     <Footer />
     <CartDrawer />
     <SearchDialog />
+    <StoryDialog />
     <FloatingActions />
 
     <script type="application/json" id="ff-catalogue" is:inline set:html={safeJson(catalogue)} />

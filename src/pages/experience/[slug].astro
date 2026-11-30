@@ -1,0 +1,157 @@
+---
+/** Destination of the QR code printed on each packet: video first, mobile first. */
+import type { GetStaticPaths } from 'astro';
+import ExperienceLayout from '../../layouts/ExperienceLayout.astro';
+import StoryPlayer from '../../components/StoryPlayer.astro';
+import { stories, type Story } from '../../data/stories';
+import { toPlayerStory } from '../../lib/stories';
+
+export const getStaticPaths = (() =>
+  stories.map((story) => ({ params: { slug: story.slug }, props: { story } }))) satisfies GetStaticPaths;
+
+interface Props {
+  story: Story;
+}
+const { story } = Astro.props;
+const data = toPlayerStory(story);
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+<ExperienceLayout
+  title={`${story.name}: From Farm to Food | FUTURE FOODS`}
+  description={story.videoDescription}
+  noindex={!data.sources}
+>
+  <main class="experience">
+    <header class="xp-head">
+      <p class="xp-brand">FUTURE FOODS</p>
+      <h1 class="xp-title">From Farm to Food</h1>
+    </header>
+
+    <div class="xp-player">
+      <StoryPlayer />
+      <noscript>
+        <style is:inline>
+          .story-player {
+            display: none;
+          }
+        </style>
+        {
+          data.sources ? (
+            <video controls playsinline preload="metadata" src={data.sources.mp4} class="xp-noscript" />
+          ) : (
+            <p class="xp-line">This story is coming soon.</p>
+          )
+        }
+      </noscript>
+    </div>
+
+    <footer class="xp-foot">
+      <p class="xp-name">{story.name}</p>
+      <p class="xp-line">{story.closingLine}</p>
+    </footer>
+  </main>
+
+  <script type="application/json" id="ff-story" is:inline set:html={json} />
+</ExperienceLayout>
+
+<style is:global>
+  .experience {
+    display: flex;
+    min-height: 100svh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    overflow-x: hidden;
+    background: radial-gradient(circle at 50% 45%, #233d2c 0%, #101f16 45%, #07100b 80%);
+    padding: max(1.25rem, env(safe-area-inset-top)) env(safe-area-inset-right) max(1.25rem, env(safe-area-inset-bottom))
+      env(safe-area-inset-left);
+    color: #f5f0e5;
+    text-align: center;
+  }
+  .xp-brand {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.34em;
+  }
+  .xp-title {
+    margin-top: 0.4rem;
+    font-size: clamp(1.7rem, 8vw, 2.6rem);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.1;
+    color: #c18a52;
+  }
+  /* Edge to edge on phones; limited by height on wide or short screens. */
+  .xp-player {
+    width: min(100%, 80rem, max(18rem, calc((100svh - 19rem) * 16 / 9)));
+  }
+  .xp-noscript {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+  }
+  .xp-foot {
+    padding-inline: 1.5rem;
+  }
+  .xp-name {
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #c9d0ae;
+  }
+  .xp-line {
+    margin-top: 0.35rem;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    color: rgb(245 240 229 / 0.82);
+  }
+  /* Phones held sideways: give the video the height. */
+  @media (orientation: landscape) and (max-height: 560px) {
+    .experience {
+      justify-content: flex-start;
+      gap: 0.5rem;
+      padding-top: 0.5rem;
+    }
+    .xp-head {
+      display: flex;
+      align-items: baseline;
+      gap: 0.9rem;
+    }
+    .xp-title {
+      margin: 0;
+      font-size: 1.15rem;
+    }
+    .xp-player {
+      width: min(100%, max(18rem, calc((100svh - 10.5rem) * 16 / 9)));
+    }
+    .sp-sound-cta {
+      min-height: 2.5rem;
+      margin-top: 0.4rem;
+    }
+    .sp-progress {
+      margin-top: 0.4rem;
+    }
+    .sp-controls {
+      padding-block: 0;
+    }
+  }
+</style>
+
+<script>
+  import { StoryPlayer } from '../../scripts/story-player';
+  import type { PlayerStory } from '../../lib/stories';
+
+  const root = document.querySelector<HTMLElement>('[data-player]');
+  const data = document.getElementById('ff-story')?.textContent;
+  if (root && data) {
+    const story = JSON.parse(data) as PlayerStory;
+    const player = new StoryPlayer(root);
+    player.load(story);
+    // Returning with the back button restores a stopped page: start again.
+    window.addEventListener('pageshow', (event) => event.persisted && player.load(story));
+  }
+</script>

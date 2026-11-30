@@ -22,3 +22,12 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Vercel build output and local settings
+.vercel/
+.env*.local
+
+# Unedited video masters (keep these outside git)
+video-masters/
+*.partial.mp4
+*.partial.webm
