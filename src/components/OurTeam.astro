@@ -1,0 +1,46 @@
+---
+import { Image } from 'astro:assets';
+import SectionHeading from './SectionHeading.astro';
+import Portrait from './Portrait.astro';
+import { team } from '../data/team';
+import { photo } from '../lib/images';
+---
+
+<section id="team" class="section" aria-labelledby="team-title">
+  <div class="container-x">
+    <SectionHeading
+      id="team-title"
+      align="center"
+      eyebrow="Our Team"
+      title="The people behind the grain."
+      text="Sample profiles with illustrated portraits, ready for real names and photographs."
+    />
+    <ul class="mt-14 grid gap-6 min-[520px]:grid-cols-2 lg:grid-cols-4" data-stagger>
+      {
+        team.map((member, i) => (
+          <li class:list={[i % 2 === 1 && 'lg:mt-10']}>
+            <article class="group">
+              <div class="relative aspect-[4/5] overflow-hidden rounded-t-[9rem] rounded-b-[2rem] shadow-soft">
+                <div class="h-full w-full transition-[scale] duration-700 ease-organic group-hover:scale-107">
+                  {member.photo ? (
+                    <Image src={photo(member.photo)} alt={`${member.name}, ${member.role}`} widths={[320, 520]} sizes="(min-width: 1024px) 300px, 46vw" class="h-full w-full object-cover" />
+                  ) : (
+                    <Portrait colors={member.colors} variant={i} />
+                  )}
+                </div>
+                <span class="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-cream-50/90 px-3 py-1.5 text-[0.62rem] font-extrabold tracking-[0.14em] whitespace-nowrap text-forest-900 uppercase backdrop-blur">
+                  Sample profile
+                </span>
+              </div>
+              <div class="mt-5 text-center">
+                <h3 class="text-2xl font-medium">{member.name}</h3>
+                <p class="mt-1 text-xs font-extrabold tracking-[0.14em] text-terracotta uppercase">{member.role}</p>
+                <p class="mx-auto mt-3 max-w-64 text-sm leading-relaxed text-muted">{member.about}</p>
+              </div>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

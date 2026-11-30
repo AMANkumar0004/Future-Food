@@ -1,0 +1,97 @@
+---
+import ChevronLeft from '@lucide/astro/icons/chevron-left';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import Quote from '@lucide/astro/icons/quote';
+import SectionHeading from './SectionHeading.astro';
+import Stars from './Stars.astro';
+import { testimonials } from '../data/testimonials';
+---
+
+<section class="section on-dark overflow-hidden bg-forest-900 text-cream" aria-labelledby="reviews-title">
+  <div class="container-x">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <SectionHeading
+        id="reviews-title"
+        eyebrow="Kind Words"
+        title="Stories from the table."
+        text="Illustrative sample reviews, to be replaced with real customer feedback."
+      />
+      <div class="flex gap-2" data-reviews-nav>
+        <button type="button" class="icon-btn border border-cream/25" data-prev aria-label="Previous review"><ChevronLeft size={20} aria-hidden="true" /></button>
+        <button type="button" class="icon-btn border border-cream/25" data-next aria-label="Next review"><ChevronRight size={20} aria-hidden="true" /></button>
+      </div>
+    </div>
+
+    <div class="mt-12" data-reveal>
+      <div class="swiper" data-reviews>
+        <ul class="swiper-wrapper">
+          {
+            testimonials.map((item) => (
+              <li class="swiper-slide slide-fit slide-fit-reviews h-auto!">
+                <figure class="flex h-full flex-col rounded-[2rem] bg-cream p-7 text-ink sm:p-8">
+                  <div class="flex items-center justify-between">
+                    <Stars rating={item.rating} size={17} label={`${item.rating} out of 5 stars (sample)`} />
+                    <Quote size={38} stroke-width={1.2} class="text-terracotta" aria-hidden="true" />
+                  </div>
+                  <blockquote class="mt-6 flex-1">
+                    <p class="font-display text-xl leading-snug">“{item.review}”</p>
+                  </blockquote>
+                  <figcaption class="mt-8 flex items-center gap-4 border-t border-forest-700/12 pt-6">
+                    <svg viewBox="0 0 64 64" class="h-14 w-14 shrink-0 overflow-hidden rounded-full" aria-hidden="true">
+                      <rect width="64" height="64" fill={item.avatar.bg} />
+                      <g fill={item.avatar.fg}>
+                        <circle cx="32" cy="25" r="11.500" />
+                        <path d="M9 64c1-17 10-25 23-25s22 8 23 25z" />
+                      </g>
+                    </svg>
+                    <span class="min-w-0">
+                      <span class="block font-extrabold">{item.name}</span>
+                      <span class="block text-xs text-muted">{item.location} · {item.product}</span>
+                    </span>
+                    <span class="ml-auto shrink-0 rounded-full bg-beige px-3 py-1.5 text-[0.6rem] font-extrabold tracking-[0.12em] uppercase">Sample</span>
+                  </figcaption>
+                </figure>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="swiper-pagination static! mt-8"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  [data-reviews] .swiper-pagination-bullet {
+    background: var(--color-gold);
+  }
+</style>
+
+<script>
+  import 'swiper/css';
+  import Swiper from 'swiper';
+  import { A11y, Autoplay, Keyboard, Navigation, Pagination } from 'swiper/modules';
+
+  const el = document.querySelector<HTMLElement>('[data-reviews]');
+  if (el) {
+    const section = el.closest('section')!;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const swiper = new Swiper(el, {
+      modules: [A11y, Autoplay, Keyboard, Navigation, Pagination],
+      slidesPerView: 'auto',
+      spaceBetween: 20,
+      speed: still ? 0 : 700,
+      rewind: true,
+      autoplay: still ? false : { delay: 6000, disableOnInteraction: true, pauseOnMouseEnter: true },
+      keyboard: { enabled: true, onlyInViewport: true },
+      navigation: {
+        prevEl: section.querySelector<HTMLElement>('[data-prev]'),
+        nextEl: section.querySelector<HTMLElement>('[data-next]'),
+      },
+      pagination: { el: el.querySelector<HTMLElement>('.swiper-pagination'), clickable: true },
+      a11y: { enabled: true, scrollOnFocus: true, slideRole: 'listitem' },
+    });
+    // Stop auto-advance while someone is using the carousel with a keyboard.
+    section.addEventListener('focusin', () => swiper.autoplay?.stop());
+  }
+</script>

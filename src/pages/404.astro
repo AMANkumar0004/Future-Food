@@ -1,0 +1,27 @@
+---
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import MainLayout from '../layouts/MainLayout.astro';
+import GrainShape from '../components/GrainShape.astro';
+---
+
+<MainLayout title="Page not found" description="The page you were looking for could not be found." overlayNav noindex>
+  <section class="on-dark relative isolate flex min-h-[100svh] items-center overflow-hidden bg-forest-900 px-6 py-32 text-center text-cream">
+    <div class="pointer-events-none absolute inset-0 -z-10 text-gold/25" aria-hidden="true">
+      <GrainShape class="float absolute top-[18%] left-[8%] h-56 -rotate-[30deg]" />
+      <GrainShape class="float absolute right-[10%] bottom-[12%] h-64 rotate-[28deg]" style="--float-delay:-3s" />
+      <GrainShape variant="seeds" class="float absolute top-[22%] right-[18%] h-24" style="--float-delay:-5s" />
+      <GrainShape variant="seeds" class="float absolute bottom-[20%] left-[20%] h-20" />
+    </div>
+    <div class="mx-auto max-w-2xl">
+      <p class="font-display text-[clamp(7rem,28vw,17rem)] leading-[0.85] font-semibold text-gold italic" data-hero-fade>404</p>
+      <h1 class="mt-4 text-4xl font-medium sm:text-6xl" data-hero-fade>This grain got away.</h1>
+      <p class="mt-5 text-lg text-cream/75" data-hero-fade>
+        The page you were looking for isn’t here. It may have moved, or the link may be mistyped.
+      </p>
+      <div class="mt-9 flex flex-col justify-center gap-3 sm:flex-row" data-hero-fade>
+        <a href="/" class="btn btn-gold">Back to Home <ArrowRight class="arrow" size={18} aria-hidden="true" /></a>
+        <a href="/products" class="btn btn-outline-light">Browse Products</a>
+      </div>
+    </div>
+  </section>
+</MainLayout>

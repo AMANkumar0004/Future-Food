@@ -1,0 +1,77 @@
+---
+import { Image } from 'astro:assets';
+import Leaf from '@lucide/astro/icons/leaf';
+import Sprout from '@lucide/astro/icons/sprout';
+import Wheat from '@lucide/astro/icons/wheat';
+import ShieldCheck from '@lucide/astro/icons/shield-check';
+import SectionHeading from './SectionHeading.astro';
+import { photo } from '../lib/images';
+
+const features = [
+  {
+    icon: Leaf,
+    title: '100% Natural Ingredients',
+    text: 'Grains, seeds, nuts and jaggery you can recognise, chosen with care.',
+    accent: 'bg-forest-700 text-cream',
+  },
+  {
+    icon: Sprout,
+    title: 'Rich in Nutrients',
+    text: 'Whole millets bring dietary fibre and minerals to everyday meals.',
+    accent: 'bg-gold text-forest-950',
+  },
+  {
+    icon: Wheat,
+    title: 'Traditional Indian Grains',
+    text: 'Ragi, bajra and jowar, the grains Indian kitchens have long known.',
+    accent: 'bg-terracotta text-cream-50',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'No Unnecessary Additives',
+    text: 'Short ingredient lists, with nothing added just for show.',
+    accent: 'bg-olive text-forest-950',
+  },
+];
+---
+
+<section class="section bg-beige/55" aria-labelledby="why-us-title">
+  <div class="container-x grid gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:gap-20">
+    <div class="flex flex-col">
+      <SectionHeading
+        id="why-us-title"
+        eyebrow="Why Choose Future Foods"
+        title="Honest food, thoughtfully made."
+        text="We keep things simple so the grain can speak for itself."
+      />
+      <div class="relative mt-10 min-h-64 flex-1" data-parallax-scope>
+        <div class="absolute inset-0 overflow-hidden rounded-[2rem]" data-image-reveal>
+          <Image
+            src={photo('kneading')} quality={55}
+            alt="Hands kneading fresh dough on a flour-dusted wooden table"
+            widths={[480, 800, 1024]}
+            sizes="(min-width: 1024px) 540px, 92vw"
+            class="h-full w-full object-cover"
+          />
+        </div>
+      </div>
+    </div>
+
+    <ul class="grid gap-5 sm:grid-cols-2 sm:pb-14">
+      {
+        features.map((feature, i) => (
+          <li data-reveal class:list={[i % 2 === 1 && 'sm:translate-y-14']}>
+            <article class="group relative flex h-full min-h-72 flex-col overflow-hidden rounded-[2rem] bg-cream-50 p-8 shadow-soft transition-[translate,box-shadow] duration-500 ease-organic hover:-translate-y-2 hover:shadow-lift">
+              <span class="absolute -top-3 right-4 font-display text-[6.5rem] leading-none text-forest-700/7 before:content-[attr(data-number)]" data-number={`0${i + 1}`} aria-hidden="true" />
+              <span class:list={['grid h-16 w-16 place-items-center rounded-[40%_60%_55%_45%] transition-[border-radius,rotate] duration-700 ease-organic group-hover:rotate-6 group-hover:rounded-full', feature.accent]}>
+                <feature.icon size={28} stroke-width={1.6} aria-hidden="true" />
+              </span>
+              <h3 class="mt-auto pt-10 text-2xl leading-tight font-medium">{feature.title}</h3>
+              <p class="mt-3 text-sm leading-relaxed text-muted">{feature.text}</p>
+            </article>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

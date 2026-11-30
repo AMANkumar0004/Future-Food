@@ -1,0 +1,84 @@
+---
+import Plus from '@lucide/astro/icons/plus';
+import MainLayout from '../layouts/MainLayout.astro';
+import PageHero from '../components/PageHero.astro';
+import ContactForm from '../components/ContactForm.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+
+// SAMPLE ANSWERS: replace with your real policies before launch.
+const faqs = [
+  {
+    id: 'ordering',
+    q: 'Can I order from this website?',
+    a: 'You can browse products and build a shopping bag. Online payment and ordering are not connected yet, so please send us an enquiry.',
+  },
+  {
+    id: 'shipping',
+    q: 'How does shipping and delivery work?',
+    a: 'Sample policy: orders are packed within two working days. Delivery areas, charges and timelines will be confirmed before launch.',
+  },
+  {
+    id: 'returns',
+    q: 'What is the returns policy?',
+    a: 'Sample policy: if a pack arrives damaged or incorrect, contact us within 48 hours with a photograph so that we can help.',
+  },
+  {
+    id: 'storage',
+    q: 'How should I store millet flours?',
+    a: 'Keep them airtight in a cool, dry place. Whole-grain flours taste best when used soon after opening.',
+  },
+  {
+    id: 'allergens',
+    q: 'Where can I find ingredient and allergen details?',
+    a: 'Each product page has a sample ingredient list. Always rely on the printed label of the pack you receive.',
+  },
+];
+---
+
+<MainLayout
+  title="Contact Us"
+  description="Get in touch with FUTURE FOODS about products, orders, bulk enquiries and partnerships."
+  overlayNav
+>
+  <PageHero crumb="Contact Us" eyebrow="Say Hello" title="Let’s talk good food." text="Questions, bulk orders or partnerships: we would love to hear from you." image="grain-market" />
+
+  <ContactForm heading={false} />
+
+  <section id="faq" class="section pt-0!" aria-labelledby="faq-title">
+    <div class="container-x grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+      <SectionHeading id="faq-title" eyebrow="Customer Support" title="Good questions." text="Sample answers, to be replaced with your final policies." />
+      <div class="divide-y divide-forest-700/15 border-y border-forest-700/15">
+        {
+          faqs.map((faq) => (
+            <details id={faq.id} class="group py-2">
+              <summary class="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 font-display text-xl sm:text-2xl">
+                {faq.q}
+                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-forest-700/25 transition-[rotate,background-color,color] duration-300 group-open:rotate-45 group-open:bg-forest-700 group-open:text-cream">
+                  <Plus size={18} aria-hidden="true" />
+                </span>
+              </summary>
+              <p class="pr-14 pb-5 leading-relaxed text-muted">{faq.a}</p>
+            </details>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</MainLayout>
+
+<script>
+  // Open the answer a footer link points at, and prefill the subject from the URL.
+  function openFromHash() {
+    const target = document.getElementById(window.location.hash.slice(1));
+    if (target instanceof HTMLDetailsElement) target.open = true;
+  }
+  window.addEventListener('hashchange', openFromHash);
+  openFromHash();
+
+  const subject = new URLSearchParams(window.location.search).get('subject');
+  const field = document.querySelector<HTMLInputElement>('#contact-subject');
+  if (subject && field && !field.value) {
+    field.value = subject.slice(0, 120);
+    if (!window.location.hash) document.getElementById('contact')?.scrollIntoView();
+  }
+</script>

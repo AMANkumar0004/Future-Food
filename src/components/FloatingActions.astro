@@ -1,0 +1,84 @@
+---
+import ArrowUp from '@lucide/astro/icons/arrow-up';
+import CircleCheck from '@lucide/astro/icons/circle-check';
+import SocialIcon from './SocialIcon.astro';
+import { whatsappLink } from '../consts';
+
+const link = whatsappLink('Hello FUTURE FOODS, I have a question about your products.');
+const fab =
+  'grid h-12 w-12 sm:h-14 sm:w-14 place-items-center rounded-full bg-[#1f8a4c] text-white shadow-lift transition-[scale] duration-300 hover:scale-110';
+---
+
+<div class="no-print pointer-events-none fixed right-4 bottom-4 z-30 flex flex-col items-end gap-3 sm:right-6 sm:bottom-6">
+  <button type="button" data-to-top data-visible="false" tabindex="-1" class="to-top grid h-12 w-12 place-items-center rounded-full sm:mr-1" aria-label="Back to top">
+    <span class="grid h-[2.65rem] w-[2.65rem] place-items-center rounded-full bg-cream-50 text-forest-900">
+      <ArrowUp size={19} aria-hidden="true" />
+    </span>
+  </button>
+
+  <div class="pointer-events-auto relative">
+    {
+      link ? (
+        <a href={link} target="_blank" rel="noopener noreferrer" class={fab} aria-label="Chat with us on WhatsApp (opens in a new tab)">
+          <SocialIcon name="whatsapp" class="h-7 w-7" />
+        </a>
+      ) : (
+        <>
+          <div id="wa-note" role="status" class="absolute right-0 bottom-[4.25rem] w-64 sm:bottom-[4.5rem] rounded-2xl bg-cream-50 p-4 text-sm text-ink shadow-lift" hidden>
+            <p class="font-bold">WhatsApp isn’t set up yet.</p>
+            <p class="mt-1 text-muted">Please use our contact form in the meantime.</p>
+            <a href="/contact" class="mt-2 inline-block font-bold text-terracotta underline underline-offset-4">Go to contact</a>
+          </div>
+          <button type="button" class={fab} data-whatsapp-missing aria-controls="wa-note" aria-expanded="false" aria-label="WhatsApp chat">
+            <SocialIcon name="whatsapp" class="h-7 w-7" />
+          </button>
+        </>
+      )
+    }
+  </div>
+</div>
+
+<div
+  data-toast
+  class="toast no-print fixed bottom-24 left-1/2 z-40 flex w-max max-w-[calc(100%-2rem)] items-center gap-3 rounded-full bg-forest-900 py-2.5 pr-3 pl-4 text-sm font-semibold text-cream shadow-lift sm:bottom-6"
+>
+  <CircleCheck size={19} class="shrink-0 text-gold" aria-hidden="true" />
+  <span data-toast-message role="status" class="py-1.5"></span>
+  <button type="button" data-toast-action data-cart-trigger class="shrink-0 rounded-full bg-gold px-4 py-2 text-xs font-extrabold text-forest-950" hidden>
+    View bag
+  </button>
+</div>
+
+<style>
+  .to-top {
+    background: conic-gradient(var(--color-gold) calc(var(--progress, 0) * 360deg), var(--color-beige-dark) 0);
+    box-shadow: var(--shadow-soft);
+    opacity: 0;
+    translate: 0 16px;
+    visibility: hidden;
+    transition:
+      opacity 0.35s,
+      translate 0.35s var(--ease-organic),
+      visibility 0.35s;
+  }
+  .to-top[data-visible='true'] {
+    pointer-events: auto;
+    opacity: 1;
+    translate: 0 0;
+    visibility: visible;
+  }
+  .toast {
+    translate: -50% 20px;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.35s,
+      translate 0.45s var(--ease-organic),
+      visibility 0.35s;
+  }
+  .toast[data-visible='true'] {
+    translate: -50% 0;
+    opacity: 1;
+    visibility: visible;
+  }
+</style>

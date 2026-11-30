@@ -1,0 +1,193 @@
+---
+import Mail from '@lucide/astro/icons/mail';
+import Phone from '@lucide/astro/icons/phone';
+import MapPin from '@lucide/astro/icons/map-pin';
+import Send from '@lucide/astro/icons/send';
+import SectionHeading from './SectionHeading.astro';
+import SocialIcon from './SocialIcon.astro';
+import { CONTACT, FORMS, SOCIAL, whatsappLink } from '../consts';
+
+interface Props {
+  /** Hide the section heading when the page already has one. */
+  heading?: boolean;
+}
+const { heading = true } = Astro.props;
+const PanelTitle = heading ? 'h3' : 'h2';
+const wa = whatsappLink('Hello FUTURE FOODS, I have a question.');
+
+const inputs = [
+  { id: 'name', label: 'Name', type: 'text', autocomplete: 'name', placeholder: 'Your full name', required: true, min: 2, wide: false },
+  { id: 'email', label: 'Email', type: 'email', autocomplete: 'email', placeholder: 'name@example.com', required: true, min: 0, wide: false },
+  { id: 'phone', label: 'Phone', type: 'tel', autocomplete: 'tel', placeholder: '+91 98765 43210', required: false, min: 0, wide: false },
+  { id: 'subject', label: 'Subject', type: 'text', autocomplete: 'off', placeholder: 'How can we help?', required: true, min: 3, wide: false },
+];
+---
+
+<section id="contact" class="section" aria-labelledby={heading ? 'contact-title' : undefined} aria-label={heading ? undefined : 'Contact form and details'}>
+  <div class="container-x">
+    {
+      heading && (
+        <SectionHeading
+          id="contact-title"
+          align="center"
+          eyebrow="Contact Us"
+          title="Let’s talk good food."
+          text="Questions about our products, bulk orders or partnerships? Write to us."
+          class="mb-14"
+        />
+      )
+    }
+
+    <div class="grid gap-6 rounded-[2.5rem] bg-beige/60 p-3 sm:p-4 lg:grid-cols-[0.8fr_1.2fr]">
+      <div class="on-dark relative overflow-hidden rounded-[2rem] bg-forest-900 p-7 text-cream sm:p-10" data-reveal="left">
+        <div class="pointer-events-none absolute -right-20 -bottom-20 h-64 w-64 rounded-full bg-gold/15" aria-hidden="true"></div>
+        <PanelTitle class="text-3xl font-medium">Reach us</PanelTitle>
+        <p class="mt-2 text-sm text-cream/65">Placeholder details, ready to be replaced.</p>
+        <ul class="mt-9 space-y-6">
+          <li class="flex gap-4">
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-cream/10 text-gold"><Mail size={20} aria-hidden="true" /></span>
+            <p>
+              <span class="block text-xs font-bold tracking-widest text-cream/60 uppercase">Email</span>
+              <a href={`mailto:${CONTACT.email}`} class="link-underline break-all">{CONTACT.email}</a>
+            </p>
+          </li>
+          <li class="flex gap-4">
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-cream/10 text-gold"><Phone size={20} aria-hidden="true" /></span>
+            <p>
+              <span class="block text-xs font-bold tracking-widest text-cream/60 uppercase">Phone</span>
+              <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} class="link-underline">{CONTACT.phone}</a>
+              <span class="block text-xs text-cream/60">{CONTACT.hours}</span>
+            </p>
+          </li>
+          <li class="flex gap-4">
+            <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-cream/10 text-gold"><MapPin size={20} aria-hidden="true" /></span>
+            <address class="not-italic">
+              <span class="block text-xs font-bold tracking-widest text-cream/60 uppercase">Address</span>
+              {CONTACT.address.map((line) => <span class="block">{line}</span>)}
+            </address>
+          </li>
+        </ul>
+
+        <div id="whatsapp" class="relative mt-9">
+          {
+            wa ? (
+              <a href={wa} target="_blank" rel="noopener noreferrer" class="btn btn-gold w-full">
+                <SocialIcon name="whatsapp" /> Chat on WhatsApp
+              </a>
+            ) : (
+              <>
+                <button type="button" class="btn btn-gold w-full" data-whatsapp-missing aria-controls="wa-contact-note" aria-expanded="false">
+                  <SocialIcon name="whatsapp" /> Chat on WhatsApp
+                </button>
+                <p id="wa-contact-note" role="status" class="mt-3 rounded-xl bg-cream/10 p-3 text-sm" hidden>
+                  The WhatsApp number hasn’t been added yet. Please use the form or email instead.
+                </p>
+              </>
+            )
+          }
+        </div>
+
+        <ul class="relative mt-6 flex gap-3" aria-label="Social media">
+          <li>
+            <a href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm">
+              <SocialIcon name="instagram" class="h-4 w-4" /> Instagram<span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+          <li>
+            <a href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer" class="btn btn-outline-light btn-sm">
+              <SocialIcon name="facebook" class="h-4 w-4" /> Facebook<span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <form
+        data-form
+        data-endpoint={FORMS.contactEndpoint}
+        data-mailto={CONTACT.email}
+        data-unconfigured="Your details look good, but this form isn’t connected to a server yet, so your message has not been sent."
+        data-success="Thank you. Your message has been sent."
+        class="rounded-[2rem] bg-cream-50 p-6 sm:p-10"
+        novalidate
+      >
+        <div class="grid gap-x-5 gap-y-1 sm:grid-cols-2">
+          {
+            inputs.map((input) => (
+              <div>
+                <label for={`contact-${input.id}`} class="field-label">
+                  {input.label}
+                  {input.required ? <span class="text-terracotta" aria-hidden="true"> *</span> : <span class="font-medium text-muted"> (optional)</span>}
+                </label>
+                <input
+                  id={`contact-${input.id}`}
+                  name={input.id}
+                  type={input.type as 'text' | 'email' | 'tel'}
+                  autocomplete={input.autocomplete as 'name'}
+                  placeholder={input.placeholder}
+                  required={input.required}
+                  maxlength="120"
+                  data-label={input.label}
+                  data-min={input.min || undefined}
+                  aria-describedby={`contact-${input.id}-error`}
+                  class="field"
+                />
+                <p id={`contact-${input.id}-error`} class="field-error" aria-live="polite" />
+              </div>
+            ))
+          }
+          <div class="sm:col-span-2">
+            <label for="contact-message" class="field-label">Message<span class="text-terracotta" aria-hidden="true"> *</span></label>
+            <textarea
+              id="contact-message"
+              name="message"
+              rows="5"
+              required
+              maxlength="2000"
+              data-label="Message"
+              data-min="10"
+              placeholder="Tell us a little more…"
+              aria-describedby="contact-message-error"
+              class="field resize-y"></textarea>
+            <p id="contact-message-error" class="field-error" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <input type="text" name="company_website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+
+        <div data-form-status role="status" class="form-status mt-2 mb-4 rounded-2xl border p-4 text-sm font-semibold" hidden>
+          <p data-form-message></p>
+          <a data-form-mailto href={`mailto:${CONTACT.email}`} class="mt-2 inline-block underline underline-offset-4" hidden>
+            Open this message in your email app
+          </a>
+        </div>
+
+        <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-xs text-muted">Fields marked * are required.</p>
+          <button type="submit" class="btn">
+            <span data-submit-label>Send Message</span>
+            <Send size={16} aria-hidden="true" />
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .form-status[data-tone='info'] {
+    border-color: var(--color-gold);
+    background: #fbefcc;
+  }
+  .form-status[data-tone='success'] {
+    border-color: var(--color-olive);
+    background: #e5ecd2;
+  }
+  .form-status[data-tone='error'] {
+    border-color: var(--color-terracotta);
+    background: #f7dfd4;
+  }
+</style>
+
+<script>
+  import '../scripts/forms';
+</script>

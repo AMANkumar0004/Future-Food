@@ -1,0 +1,199 @@
+---
+import ChevronLeft from '@lucide/astro/icons/chevron-left';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import Search from '@lucide/astro/icons/search';
+import ProductCard from './ProductCard.astro';
+import { CATEGORIES, categoryLabel, products as allProducts, type Product } from '../data/products';
+
+interface Props {
+  layout?: 'grid' | 'carousel';
+  products?: Product[];
+  headingLevel?: 'h2' | 'h3';
+}
+const { layout = 'grid', products = allProducts, headingLevel = 'h3' } = Astro.props;
+const carousel = layout === 'carousel';
+---
+
+<div data-product-browser data-layout={layout}>
+  <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+    <div role="group" aria-label="Filter products by category" class="-mx-1 flex gap-2 overflow-x-auto px-1 py-1" data-reveal>
+      <button type="button" class="chip" data-filter="all" aria-pressed="true">All Products</button>
+      {CATEGORIES.map((c) => <button type="button" class="chip" data-filter={c.id} aria-pressed="false">{c.label}</button>)}
+    </div>
+
+    {
+      carousel ? (
+        <div class="hidden gap-2 md:flex">
+          <button type="button" class="icon-btn border border-forest-700/25" data-prev aria-label="Previous products">
+            <ChevronLeft size={20} aria-hidden="true" />
+          </button>
+          <button type="button" class="icon-btn border border-forest-700/25" data-next aria-label="Next products">
+            <ChevronRight size={20} aria-hidden="true" />
+          </button>
+        </div>
+      ) : (
+        <div class="flex flex-col gap-3 sm:flex-row">
+          <div class="relative sm:w-64">
+            <Search size={17} class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted" aria-hidden="true" />
+            <label for="grid-search" class="sr-only">Search this list</label>
+            <input id="grid-search" type="search" class="field min-h-11! rounded-full! py-2! pl-11! text-sm!" placeholder="Search products" data-grid-search />
+          </div>
+          <label for="grid-sort" class="sr-only">Sort products</label>
+          <select id="grid-sort" class="field min-h-11! rounded-full! py-2! text-sm! font-semibold sm:w-52" data-sort>
+            <option value="featured">Sort: Featured</option>
+            <option value="price-asc">Price: Low to high</option>
+            <option value="price-desc">Price: High to low</option>
+            <option value="rating">Sample rating</option>
+            <option value="name">Name: A to Z</option>
+          </select>
+        </div>
+      )
+    }
+  </div>
+
+  <p class="sr-only" role="status" data-result-status></p>
+
+  {
+    carousel ? (
+      <div class="mt-8" data-reveal>
+        <div class="swiper -mx-3! px-3! pt-3! pb-5!" data-swiper>
+          <ul class="swiper-wrapper" data-items>
+            {products.map((p, i) => (
+              <li class="swiper-slide slide-fit flex h-auto!" data-item data-index={i} data-category={p.category} data-name={p.name} data-price={p.price} data-rating={p.rating} data-text={`${p.name} ${p.short} ${categoryLabel(p.category)}`.toLowerCase()}>
+                <ProductCard product={p} headingLevel={headingLevel} />
+              </li>
+            ))}
+          </ul>
+          <div class="swiper-pagination static! mt-7" />
+        </div>
+      </div>
+    ) : (
+      <ul class="mt-9 grid gap-5 min-[520px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-items data-stagger>
+        {products.map((p, i) => (
+          <li data-item data-index={i} data-category={p.category} data-name={p.name} data-price={p.price} data-rating={p.rating} data-text={`${p.name} ${p.short} ${categoryLabel(p.category)}`.toLowerCase()}>
+            <ProductCard product={p} headingLevel={headingLevel} />
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  <div class="mt-10 rounded-[1.75rem] border border-dashed border-forest-700/30 px-6 py-16 text-center" data-no-results hidden>
+    <p class="font-display text-2xl">No products match that search.</p>
+    <button type="button" class="btn btn-outline mt-5" data-reset>Clear filters</button>
+  </div>
+</div>
+
+<script>
+  import 'swiper/css';
+  import Swiper from 'swiper';
+  import { A11y, Keyboard, Navigation, Pagination } from 'swiper/modules';
+  import { gsap } from 'gsap';
+
+  document.querySelectorAll<HTMLElement>('[data-product-browser]').forEach((browser) => {
+    const list = browser.querySelector<HTMLElement>('[data-items]')!;
+    const items = [...list.querySelectorAll<HTMLElement>('[data-item]')];
+    const chips = [...browser.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+    const search = browser.querySelector<HTMLInputElement>('[data-grid-search]');
+    const sort = browser.querySelector<HTMLSelectElement>('[data-sort]');
+    const status = browser.querySelector<HTMLElement>('[data-result-status]')!;
+    const empty = browser.querySelector<HTMLElement>('[data-no-results]')!;
+    const isGrid = browser.dataset.layout === 'grid';
+
+    const swiperEl = browser.querySelector<HTMLElement>('[data-swiper]');
+    const swiper = swiperEl
+      ? new Swiper(swiperEl, {
+          modules: [Navigation, Pagination, A11y, Keyboard],
+          slidesPerView: 'auto',
+          spaceBetween: 20,
+          watchOverflow: true,
+          keyboard: { enabled: true, onlyInViewport: true },
+          navigation: {
+            prevEl: browser.querySelector<HTMLElement>('[data-prev]'),
+            nextEl: browser.querySelector<HTMLElement>('[data-next]'),
+          },
+          pagination: {
+            el: browser.querySelector<HTMLElement>('.swiper-pagination'),
+            clickable: true,
+            dynamicBullets: false,
+          },
+          // Bring a slide into view when keyboard focus moves into it.
+          a11y: { enabled: true, scrollOnFocus: true, slideRole: 'listitem' },
+        })
+      : null;
+
+    let category = 'all';
+
+    function apply(animate = true) {
+      const terms = (search?.value ?? '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const result = items.filter(
+        (item) =>
+          (category === 'all' || item.dataset.category === category) &&
+          terms.every((t) => item.dataset.text!.includes(t)),
+      );
+      const num = (el: HTMLElement, key: string) => Number(el.dataset[key]);
+      const order = sort?.value ?? 'featured';
+      result.sort((a, b) => {
+        if (order === 'price-asc') return num(a, 'price') - num(b, 'price');
+        if (order === 'price-desc') return num(b, 'price') - num(a, 'price');
+        if (order === 'rating') return num(b, 'rating') - num(a, 'rating');
+        if (order === 'name') return a.dataset.name!.localeCompare(b.dataset.name!);
+        return num(a, 'index') - num(b, 'index');
+      });
+
+      list.removeAttribute('data-stagger');
+      list.replaceChildren(...result);
+      empty.hidden = result.length > 0;
+      status.textContent = `Showing ${result.length} product${result.length === 1 ? '' : 's'}`;
+      if (swiper) {
+        swiper.update();
+        swiper.slideTo(0, 0);
+      }
+      // Cancel any entrance still pending on the list items so none stay hidden.
+      gsap.killTweensOf(items);
+      gsap.set(items, { clearProps: 'opacity,visibility,transform' });
+      if (animate && document.documentElement.classList.contains('motion')) {
+        const cards = result.map((item) => item.firstElementChild!);
+        // Animate the cards, then release the transform so hover lift works.
+        gsap.fromTo(
+          cards,
+          { autoAlpha: 0, y: 28 },
+          { autoAlpha: 1, y: 0, duration: 0.65, stagger: 0.05, ease: 'power3.out', overwrite: true, clearProps: 'opacity,visibility,transform' },
+        );
+      }
+    }
+
+    function setCategory(next: string, updateUrl: boolean) {
+      category = chips.some((c) => c.dataset.filter === next) ? next : 'all';
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === category)));
+      if (updateUrl && isGrid) {
+        const url = new URL(window.location.href);
+        if (category === 'all') url.searchParams.delete('category');
+        else url.searchParams.set('category', category);
+        history.replaceState(null, '', url);
+      }
+    }
+
+    chips.forEach((chip) =>
+      chip.addEventListener('click', () => {
+        setCategory(chip.dataset.filter!, true);
+        apply();
+      }),
+    );
+    search?.addEventListener('input', () => apply(false));
+    sort?.addEventListener('change', () => apply());
+    browser.querySelector('[data-reset]')?.addEventListener('click', () => {
+      if (search) search.value = '';
+      setCategory('all', true);
+      apply();
+      chips[0]?.focus();
+    });
+
+    if (isGrid) {
+      const requested = new URLSearchParams(window.location.search).get('category');
+      if (requested) setCategory(requested, false);
+      // Also honours values the browser restores after back navigation.
+      if (requested || search?.value || (sort && sort.value !== 'featured')) apply(false);
+    }
+  });
+</script>

@@ -1,0 +1,18 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  text?: string;
+  align?: 'left' | 'center';
+  id?: string;
+  class?: string;
+}
+const { eyebrow, title, text, align = 'left', id, class: className = '' } = Astro.props;
+const centered = align === 'center';
+---
+
+<div class:list={[centered && 'mx-auto flex max-w-3xl flex-col items-center text-center', className]}>
+  <p class="eyebrow" data-reveal>{eyebrow}</p>
+  <h2 id={id} class="display-title mt-5" data-split>{title}</h2>
+  {text && <p class="mt-5 max-w-xl text-base leading-relaxed opacity-80 sm:text-lg" data-reveal>{text}</p>}
+</div>

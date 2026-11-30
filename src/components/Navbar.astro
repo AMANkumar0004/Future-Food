@@ -1,0 +1,153 @@
+---
+import Menu from '@lucide/astro/icons/menu';
+import Search from '@lucide/astro/icons/search';
+import ShoppingBag from '@lucide/astro/icons/shopping-bag';
+import X from '@lucide/astro/icons/x';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Logo from './Logo.astro';
+import SocialIcon from './SocialIcon.astro';
+import { NAV_LINKS, SITE, SOCIAL } from '../consts';
+
+interface Props {
+  /** True when the page opens with a dark hero the navbar can sit on. */
+  overlay?: boolean;
+}
+const { overlay = false } = Astro.props;
+---
+
+<header
+  data-header
+  data-overlay={String(overlay)}
+  data-scrolled="false"
+  class="site-header no-print fixed inset-x-0 top-0 z-40"
+>
+  <div class="container-x bar flex items-center justify-between gap-3">
+    <Logo />
+
+    <nav aria-label="Main" class="hidden min-[1180px]:block">
+      <ul class="flex items-center gap-8">
+        {
+          NAV_LINKS.map((link) => (
+            <li>
+              <a href={link.href} data-nav-link class="link-underline text-[0.86rem] font-semibold whitespace-nowrap">
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-0.5">
+      <button type="button" class="icon-btn" data-open="search-dialog" aria-label="Search products" aria-haspopup="dialog">
+        <Search size={20} stroke-width={1.8} aria-hidden="true" />
+      </button>
+      <button type="button" class="icon-btn relative" data-cart-trigger aria-label="Open shopping bag" aria-haspopup="dialog">
+        <ShoppingBag size={20} stroke-width={1.8} aria-hidden="true" />
+        <span
+          data-cart-count
+          hidden
+          class="absolute top-0.5 right-0 grid h-[1.15rem] min-w-[1.15rem] place-items-center rounded-full bg-terracotta px-1 text-[0.65rem] font-extrabold text-cream-50"
+          >0</span
+        >
+      </button>
+      <button
+        type="button"
+        class="icon-btn min-[1180px]:hidden!"
+        data-open="mobile-menu"
+        aria-label="Open menu"
+        aria-haspopup="dialog"
+        aria-expanded="false"
+      >
+        <Menu size={22} stroke-width={1.8} aria-hidden="true" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog id="mobile-menu" class="sheet sheet-right on-dark bg-forest-900! text-cream!" aria-label="Menu">
+  <div class="flex h-full flex-col overflow-y-auto px-6 py-5">
+    <div class="flex items-center justify-between">
+      <Logo />
+      <button type="button" class="icon-btn" data-close aria-label="Close menu"><X size={22} aria-hidden="true" /></button>
+    </div>
+    <nav aria-label="Mobile" class="mt-8">
+      <ul class="divide-y divide-cream/10">
+        {
+          NAV_LINKS.map((link, i) => (
+            <li class="menu-item" style={`--i:${i}`}>
+              <a
+                href={link.href}
+                data-nav-link
+                class="group flex items-center justify-between py-4 font-display text-3xl aria-[current=page]:text-gold"
+              >
+                {link.label}
+                <ArrowUpRight
+                  size={20}
+                  class="text-gold opacity-50 transition-all group-hover:translate-x-1 group-hover:opacity-100"
+                  aria-hidden="true"
+                />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <div class="mt-auto pt-10">
+      <p class="font-display text-lg text-gold italic">{SITE.tagline}</p>
+      <div class="mt-4 flex gap-2">
+        <a href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer" class="icon-btn border border-cream/20" aria-label="Instagram (opens in a new tab)">
+          <SocialIcon name="instagram" />
+        </a>
+        <a href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer" class="icon-btn border border-cream/20" aria-label="Facebook (opens in a new tab)">
+          <SocialIcon name="facebook" />
+        </a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .site-header {
+    color: var(--color-forest-900);
+    background: rgb(247 241 227 / 0.9);
+    backdrop-filter: blur(14px) saturate(1.3);
+    box-shadow: 0 1px 0 rgb(31 61 43 / 0.09);
+    transition:
+      background-color 0.45s ease,
+      color 0.45s ease,
+      box-shadow 0.45s ease;
+  }
+  .bar {
+    height: 5.25rem;
+    transition: height 0.45s var(--ease-organic);
+  }
+  .site-header[data-scrolled='true'] .bar {
+    height: 4.25rem;
+  }
+  .site-header[data-scrolled='true'] {
+    box-shadow:
+      0 1px 0 rgb(31 61 43 / 0.09),
+      0 14px 34px -26px rgb(36 28 12 / 0.55);
+  }
+  .site-header[data-overlay='true'][data-scrolled='false'] {
+    color: var(--color-cream);
+    background: transparent;
+    backdrop-filter: none;
+    box-shadow: none;
+  }
+  .site-header[data-overlay='true'][data-scrolled='false'] :focus-visible {
+    outline-color: var(--color-gold);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #mobile-menu[open] .menu-item {
+      animation: menu-in 0.6s var(--ease-organic) calc(0.12s + var(--i) * 0.055s) both;
+    }
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      translate: 40px 0;
+    }
+  }
+</style>

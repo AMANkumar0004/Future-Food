@@ -1,0 +1,23 @@
+---
+import GrainShape from './GrainShape.astro';
+
+const words = ['Ragi', 'Bajra', 'Jowar', 'Foxtail Millet', 'Multi Millet', 'Little Millet'];
+---
+
+<div class="marquee overflow-hidden bg-gold py-4 text-forest-950 sm:py-5">
+  <p class="sr-only">Our grains: {words.join(', ')}.</p>
+  <div class="marquee-track flex w-max" aria-hidden="true">
+    {
+      [0, 1].map(() => (
+        <div class="flex shrink-0 items-center">
+          {words.map((word) => (
+            <span class="flex items-center gap-8 pr-8 font-display text-2xl whitespace-nowrap italic sm:gap-12 sm:pr-12 sm:text-3xl">
+              {word}
+              <GrainShape class="h-9 rotate-45" />
+            </span>
+          ))}
+        </div>
+      ))
+    }
+  </div>
+</div>

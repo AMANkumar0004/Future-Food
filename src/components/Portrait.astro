@@ -1,0 +1,25 @@
+---
+/** Illustrated stand-in used until a real team photograph is supplied. */
+interface Props {
+  colors: { bg: string; shape: string; figure: string };
+  variant?: number;
+}
+const { colors, variant = 0 } = Astro.props;
+---
+
+<svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" class="h-full w-full" aria-hidden="true">
+  <rect width="400" height="500" fill={colors.bg}></rect>
+  <circle cx={variant % 2 ? 130 : 270} cy="170" r="125" fill={colors.shape} opacity="0.92"></circle>
+  <g stroke={colors.shape} stroke-width="1.5" fill="none" opacity="0.45">
+    <circle cx="200" cy="250" r="190"></circle>
+    <circle cx="200" cy="250" r="225"></circle>
+  </g>
+  <g transform={variant % 2 ? 'translate(300 300) rotate(18)' : 'translate(35 285) rotate(-18)'} fill={colors.shape} opacity="0.75">
+    <path d="M30 210C28 140 38 80 30 0" stroke={colors.shape} stroke-width="3" fill="none"></path>
+    <path d="M30 150C8 150-8 134-14 110c26-4 42 12 44 40Zm2-40c24 0 40-14 46-40-28-2-44 14-46 40Zm-3-40C10 69-4 54-6 32c22-2 36 14 35 38Z"></path>
+  </g>
+  <g fill={colors.figure}>
+    <ellipse cx="200" cy="204" rx="70" ry="86"></ellipse>
+    <path d="M44 500c3-92 46-142 104-160 22-7 28-18 28-42v-26h48v26c0 24 6 35 28 42 58 18 101 68 104 160Z"></path>
+  </g>
+</svg>

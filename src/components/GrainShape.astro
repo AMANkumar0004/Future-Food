@@ -1,0 +1,58 @@
+---
+/** Decorative botanical shapes, drawn in the current text colour. */
+interface Props {
+  variant?: 'ear' | 'sprig' | 'seeds';
+  class?: string;
+  style?: string;
+}
+const { variant = 'ear', class: className = '', style } = Astro.props;
+
+// Seeds packed along a drooping panicle, as on a head of bajra or jowar.
+const earSeeds = Array.from({ length: 11 }, (_, i) => {
+  const y = 14 + i * 11;
+  const spread = 4 + Math.sin(((i + 1) / 12) * Math.PI) * 11;
+  return { y, spread };
+});
+---
+
+{
+  variant === 'ear' && (
+    <svg viewBox="0 0 60 200" class={className} style={style} aria-hidden="true">
+      <path d="M30 18 C 32 80, 26 140, 30 198" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      <ellipse cx="30" cy="9" rx="4" ry="8" fill="currentColor" />
+      {earSeeds.map(({ y, spread }) => (
+        <g fill="currentColor">
+          <ellipse cx={30 - spread} cy={y} rx="4.4" ry="8" transform={`rotate(-34 ${30 - spread} ${y})`} />
+          <ellipse cx={30 + spread} cy={y + 5} rx="4.4" ry="8" transform={`rotate(34 ${30 + spread} ${y + 5})`} />
+        </g>
+      ))}
+    </svg>
+  )
+}
+{
+  variant === 'sprig' && (
+    <svg viewBox="0 0 120 160" class={className} style={style} aria-hidden="true">
+      <path d="M60 158 C 58 110, 66 60, 58 6" fill="none" stroke="currentColor" stroke-width="2" />
+      <g fill="currentColor">
+        <path d="M60 120C30 124 12 108 6 86c30-4 50 10 54 34Z" />
+        <path d="M61 96c28 2 46-14 53-36-30-4-50 12-53 36Z" />
+        <path d="M61 68C37 69 22 56 17 37c25-3 41 10 44 31Z" />
+        <path d="M60 44c20 0 34-12 39-30-22-2-37 10-39 30Z" />
+      </g>
+    </svg>
+  )
+}
+{
+  variant === 'seeds' && (
+    <svg viewBox="0 0 100 100" class={className} style={style} aria-hidden="true">
+      <g fill="currentColor">
+        <ellipse cx="18" cy="24" rx="7" ry="9" transform="rotate(24 18 24)" />
+        <ellipse cx="62" cy="14" rx="5" ry="7" transform="rotate(-40 62 14)" />
+        <ellipse cx="82" cy="54" rx="8" ry="10" transform="rotate(52 82 54)" />
+        <ellipse cx="38" cy="68" rx="5" ry="6.5" transform="rotate(-12 38 68)" />
+        <ellipse cx="66" cy="86" rx="4" ry="5.5" transform="rotate(30 66 86)" />
+        <ellipse cx="12" cy="84" rx="3.5" ry="5" transform="rotate(-50 12 84)" />
+      </g>
+    </svg>
+  )
+}

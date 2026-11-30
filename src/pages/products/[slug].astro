@@ -1,0 +1,221 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { GetStaticPaths } from 'astro';
+import Plus from '@lucide/astro/icons/plus';
+import Minus from '@lucide/astro/icons/minus';
+import Check from '@lucide/astro/icons/check';
+import ShoppingBag from '@lucide/astro/icons/shopping-bag';
+import MainLayout from '../../layouts/MainLayout.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import Stars from '../../components/Stars.astro';
+import SocialIcon from '../../components/SocialIcon.astro';
+import { categoryLabel, formatINR, products, relatedProducts, type Product } from '../../data/products';
+import { pack, photo } from '../../lib/images';
+import { whatsappLink } from '../../consts';
+
+export const getStaticPaths = (() =>
+  products.map((product) => ({ params: { slug: product.slug }, props: { product } }))) satisfies GetStaticPaths;
+
+interface Props {
+  product: Product;
+}
+const { product } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const socialImage = await getImage({ src: photo(product.photo), width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const wa = whatsappLink(`Hello FUTURE FOODS, I would like to know more about ${product.name}.`);
+
+// No ratings or offers here: the on-page figures are samples.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Product',
+  name: product.name,
+  description: product.description,
+  category: categoryLabel(product.category),
+  image: new URL(socialImage.src, Astro.site).href,
+  brand: { '@type': 'Brand', name: 'FUTURE FOODS' },
+  url,
+};
+
+const views = [
+  { id: 'pack', label: 'Pack', src: pack(product.slug), alt: `${product.name} pack, ${product.weight}`, fit: 'object-contain p-[7%]' },
+  { id: 'photo', label: 'Food photograph', src: photo(product.photo), alt: `Representative photograph for ${product.name}`, fit: 'object-cover' },
+];
+---
+
+<MainLayout title={product.name} description={product.short} image={socialImage.src} jsonLd={jsonLd}>
+  <article class={`tone-${product.tone} container-x pt-8 pb-20 lg:pt-12`}>
+    <nav aria-label="Breadcrumb" class="text-xs font-bold text-muted">
+      <ol class="flex flex-wrap gap-2">
+        <li><a href="/" class="link-underline">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href="/products" class="link-underline">Our Products</a></li>
+        <li aria-hidden="true">/</li>
+        <li><a href={`/products?category=${product.category}`} class="link-underline">{categoryLabel(product.category)}</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-forest-800">{product.name}</li>
+      </ol>
+    </nav>
+
+    <div class="mt-7 grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+      <div data-gallery class="lg:sticky lg:top-24 lg:self-start">
+        <div class="tone-surface relative aspect-square overflow-hidden rounded-[2.5rem]" data-hero-art>
+          {
+            views.map((view, i) => (
+              <div class="group absolute inset-0 overflow-hidden" data-view={view.id} hidden={i !== 0}>
+                <Image
+                  src={view.src}
+                  alt={view.alt}
+                  widths={[480, 760, 1000]}
+                  sizes="(min-width: 1024px) 640px, 92vw"
+                  loading="eager"
+                  fetchpriority={i === 0 ? 'high' : 'low'}
+                  class={`h-full w-full ${view.fit} transition-[scale] duration-700 ease-organic group-hover:scale-110`}
+                />
+              </div>
+            ))
+          }
+        </div>
+        <div class="mt-4 flex gap-3" role="group" aria-label="Choose product image">
+          {
+            views.map((view, i) => (
+              <button
+                type="button"
+                data-thumb={view.id}
+                aria-pressed={i === 0 ? 'true' : 'false'}
+                aria-label={view.label}
+                class="tone-surface h-24 w-24 overflow-hidden rounded-2xl border-2 border-transparent opacity-65 transition aria-pressed:border-forest-700 aria-pressed:opacity-100"
+              >
+                <Image src={view.src} alt="" widths={[120, 200]} sizes="96px" class={`h-full w-full ${view.id === 'pack' ? 'object-contain p-1' : 'object-cover'}`} />
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div>
+        <p class="eyebrow" data-hero-fade>{categoryLabel(product.category)}</p>
+        <h1 class="display-title mt-4" data-hero-fade>{product.name}</h1>
+        <p class="mt-4 flex flex-wrap items-center gap-2 text-sm" data-hero-fade>
+          <Stars rating={product.rating} size={17} />
+          <strong>{product.rating.toFixed(1)}</strong>
+          <span class="text-muted">({product.reviews} reviews · sample data)</span>
+        </p>
+        <p class="mt-6 text-base leading-relaxed text-muted sm:text-lg" data-hero-fade>{product.description}</p>
+
+        <p class="mt-7 flex items-baseline gap-3" data-hero-fade>
+          <span class="font-display text-5xl font-semibold">{formatINR(product.price)}</span>
+          <span class="text-sm font-semibold text-muted">for {product.weight} · sample price</span>
+        </p>
+
+        <div class="mt-6 flex flex-wrap items-center gap-3" data-hero-fade>
+          <div class="inline-flex h-13 items-center rounded-full border border-forest-700/25 bg-cream-50 px-1">
+            <button type="button" class="grid h-11 w-11 place-items-center rounded-full hover:bg-beige" data-step="-1" aria-label="Decrease quantity">
+              <Minus size={16} aria-hidden="true" />
+            </button>
+            <label for="quantity" class="sr-only">Quantity</label>
+            <input id="quantity" type="number" min="1" max="20" value="1" inputmode="numeric" class="w-12 [appearance:textfield] bg-transparent text-center font-extrabold [&::-webkit-inner-spin-button]:appearance-none" />
+            <button type="button" class="grid h-11 w-11 place-items-center rounded-full hover:bg-beige" data-step="1" aria-label="Increase quantity">
+              <Plus size={16} aria-hidden="true" />
+            </button>
+          </div>
+          <button type="button" class="btn min-w-48 flex-1" data-add-to-cart={product.slug} data-quantity-from="#quantity">
+            <ShoppingBag size={18} aria-hidden="true" /> Add to Cart
+          </button>
+        </div>
+        <div class="mt-3" data-hero-fade>
+          {
+            wa ? (
+              <a href={wa} target="_blank" rel="noopener noreferrer" class="btn btn-outline w-full">
+                <SocialIcon name="whatsapp" /> Ask on WhatsApp
+              </a>
+            ) : (
+              <a href={`/contact?subject=${encodeURIComponent(`Question about ${product.name}`)}`} class="btn btn-outline w-full">
+                Ask about this product
+              </a>
+            )
+          }
+        </div>
+
+        <ul class="mt-9 grid gap-3 rounded-[1.75rem] bg-beige/60 p-6 sm:grid-cols-3" data-reveal>
+          {
+            product.highlights.map((item) => (
+              <li class="flex items-start gap-2.5 text-sm font-bold">
+                <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-forest-700 text-cream"><Check size={14} aria-hidden="true" /></span>
+                {item}
+              </li>
+            ))
+          }
+        </ul>
+
+        <div class="mt-8 divide-y divide-forest-700/15 border-y border-forest-700/15">
+          <details class="group py-5" open>
+            <summary class="flex cursor-pointer list-none items-center justify-between font-display text-2xl">
+              How to enjoy <Plus size={20} class="transition-[rotate] group-open:rotate-45" aria-hidden="true" />
+            </summary>
+            <ol class="mt-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-muted marker:font-bold marker:text-terracotta">
+              {product.howToUse.map((step) => <li>{step}</li>)}
+            </ol>
+          </details>
+          <details class="group py-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between font-display text-2xl">
+              Ingredients <Plus size={20} class="transition-[rotate] group-open:rotate-45" aria-hidden="true" />
+            </summary>
+            <p class="mt-4 text-sm leading-relaxed text-muted">{product.ingredients}</p>
+            <p class="mt-3 text-xs font-semibold text-terracotta">
+              Sample ingredient list. Replace with the verified label, including allergen information, before selling.
+            </p>
+          </details>
+          <details class="group py-5">
+            <summary class="flex cursor-pointer list-none items-center justify-between font-display text-2xl">
+              Storage <Plus size={20} class="transition-[rotate] group-open:rotate-45" aria-hidden="true" />
+            </summary>
+            <p class="mt-4 text-sm leading-relaxed text-muted">
+              Keep in a cool, dry place away from sunlight. After opening, transfer to an airtight container.
+            </p>
+          </details>
+        </div>
+        <p class="mt-4 text-xs text-muted">Packaging is a concept design and photography is representative.</p>
+      </div>
+    </div>
+  </article>
+
+  <section class="section bg-beige/55" aria-labelledby="related-title">
+    <div class="container-x">
+      <h2 id="related-title" class="display-title" data-split>You may also like.</h2>
+      <ul class="mt-12 grid gap-5 min-[520px]:grid-cols-2 xl:grid-cols-4" data-stagger>
+        {relatedProducts(product).map((item) => <li><ProductCard product={item} /></li>)}
+      </ul>
+    </div>
+  </section>
+</MainLayout>
+
+<script>
+  const gallery = document.querySelector<HTMLElement>('[data-gallery]');
+  gallery?.querySelectorAll<HTMLButtonElement>('[data-thumb]').forEach((thumb) => {
+    thumb.addEventListener('click', () => {
+      gallery.querySelectorAll<HTMLElement>('[data-view]').forEach((view) => {
+        view.hidden = view.dataset.view !== thumb.dataset.thumb;
+        if (!view.hidden && document.documentElement.classList.contains('motion')) {
+          view.animate([{ opacity: 0, transform: 'scale(1.06)' }, { opacity: 1, transform: 'scale(1)' }], {
+            duration: 600,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          });
+        }
+      });
+      gallery
+        .querySelectorAll('[data-thumb]')
+        .forEach((other) => other.setAttribute('aria-pressed', String(other === thumb)));
+    });
+  });
+
+  const quantity = document.querySelector<HTMLInputElement>('#quantity');
+  const clamp = (value: number) => Math.max(1, Math.min(20, Math.floor(value) || 1));
+  document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (quantity) quantity.value = String(clamp(Number(quantity.value) + Number(button.dataset.step)));
+    });
+  });
+  quantity?.addEventListener('change', () => {
+    quantity.value = String(clamp(Number(quantity.value)));
+  });
+</script>

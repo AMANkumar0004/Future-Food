@@ -1,0 +1,21 @@
+---
+import Star from '@lucide/astro/icons/star';
+
+interface Props {
+  rating: number;
+  size?: number;
+  class?: string;
+  label?: string;
+}
+const { rating, size = 15, class: className = '', label = `Rated ${rating} out of 5 (sample rating)` } = Astro.props;
+const width = `${(Math.max(0, Math.min(5, rating)) / 5) * 100}%`;
+---
+
+<span class:list={['relative inline-flex', className]} role="img" aria-label={label}>
+  <span class="flex gap-0.5 text-gold/35">
+    {[1, 2, 3, 4, 5].map(() => <Star size={size} fill="currentColor" stroke-width={0} aria-hidden="true" />)}
+  </span>
+  <span class="absolute inset-y-0 left-0 flex gap-0.5 overflow-hidden text-[#c98a12]" style={`width:${width}`}>
+    {[1, 2, 3, 4, 5].map(() => <Star size={size} fill="currentColor" stroke-width={0} class="shrink-0" aria-hidden="true" />)}
+  </span>
+</span>

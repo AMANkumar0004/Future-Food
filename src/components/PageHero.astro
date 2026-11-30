@@ -1,0 +1,37 @@
+---
+import { Image } from 'astro:assets';
+import GrainShape from './GrainShape.astro';
+import { photo } from '../lib/images';
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  text: string;
+  image: string;
+  crumb: string;
+}
+const { eyebrow, title, text, image, crumb } = Astro.props;
+---
+
+<section class="on-dark relative isolate overflow-hidden bg-forest-900 text-cream" data-parallax-scope>
+  <div class="absolute inset-x-0 -inset-y-20 -z-10" data-parallax="-0.4" aria-hidden="true">
+    <Image src={photo(image)} alt="" widths={[640, 1024, 1600]} sizes="100vw" loading="eager" fetchpriority="high" quality={50} class="h-full w-full object-cover opacity-35" />
+  </div>
+  <div class="absolute inset-0 -z-10 bg-linear-to-r from-forest-950 via-forest-950/75 to-forest-950/25" aria-hidden="true"></div>
+  <GrainShape class="float absolute right-[8%] bottom-10 h-56 rotate-[24deg] text-gold/70 max-md:hidden" />
+
+  <div class="container-x pt-36 pb-16 sm:pt-44 sm:pb-24">
+    <nav aria-label="Breadcrumb" class="text-xs font-bold text-cream/70" data-hero-fade>
+      <ol class="flex gap-2">
+        <li><a href="/" class="link-underline">Home</a></li>
+        <li aria-hidden="true">/</li>
+        <li aria-current="page" class="text-gold">{crumb}</li>
+      </ol>
+    </nav>
+    <p class="eyebrow mt-8" data-hero-fade style="--d:0.08s">{eyebrow}</p>
+    <h1 class="mt-5 max-w-4xl text-[clamp(2.7rem,7vw,6rem)] leading-[0.98] font-semibold tracking-tight">
+      <span class="block overflow-hidden pb-[0.1em]"><span class="block" data-hero-line style="--d:0.08s">{title}</span></span>
+    </h1>
+    <p class="mt-5 max-w-xl text-base leading-relaxed text-cream/80 sm:text-lg" data-hero-fade style="--d:0.2s">{text}</p>
+  </div>
+</section>

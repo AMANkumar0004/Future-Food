@@ -1,10 +1,46 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import MainLayout from '../layouts/MainLayout.astro';
+import Hero from '../components/Hero.astro';
+import Marquee from '../components/Marquee.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ProductGrid from '../components/ProductGrid.astro';
+import WhyChooseUs from '../components/WhyChooseUs.astro';
+import MilletBenefits from '../components/MilletBenefits.astro';
+import OurStory from '../components/OurStory.astro';
+import OurTeam from '../components/OurTeam.astro';
+import OurProcess from '../components/OurProcess.astro';
+import Testimonials from '../components/Testimonials.astro';
+import ContactForm from '../components/ContactForm.astro';
 ---
 
-<Layout>
-	<main class="flex min-h-screen flex-col items-center justify-center gap-4 px-6 text-center">
-		<h1 class="text-5xl font-bold tracking-tight text-emerald-400">FutureFood</h1>
-		<p class="max-w-md text-lg text-slate-300">Astro and Tailwind CSS are set up and ready.</p>
-	</main>
-</Layout>
+<MainLayout overlayNav>
+  <Hero />
+  <Marquee />
+
+  <section id="products" class="section overflow-hidden" aria-labelledby="products-title">
+    <div class="container-x">
+      <div class="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <SectionHeading
+          id="products-title"
+          eyebrow="Our Products"
+          title="Goodness for every part of the day."
+          text="From stone-ground style flours to crunchy snacks, find your favourite way to enjoy millets."
+        />
+        <div data-reveal>
+          <a href="/products" class="btn btn-outline">Shop all products <ArrowRight class="arrow" size={17} aria-hidden="true" /></a>
+        </div>
+      </div>
+      <ProductGrid layout="carousel" />
+      <p class="mt-6 text-center text-xs text-muted">Packaging concepts with representative photography. Prices and ratings are samples.</p>
+    </div>
+  </section>
+
+  <WhyChooseUs />
+  <MilletBenefits />
+  <OurStory />
+  <OurProcess />
+  <OurTeam />
+  <Testimonials />
+  <ContactForm />
+</MainLayout>

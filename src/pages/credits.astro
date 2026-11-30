@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import MainLayout from '../layouts/MainLayout.astro';
+import credits from '../data/photo-credits.json';
+import { photo } from '../lib/images';
+
+const licenceUrl = (licence: string): string => {
+  if (/cc0/i.test(licence)) return 'https://creativecommons.org/publicdomain/zero/1.0/';
+  const match = licence.match(/CC (BY(?:-SA)?) (\d\.\d)/i);
+  return match ? `https://creativecommons.org/licenses/${match[1]!.toLowerCase()}/${match[2]}/` : '';
+};
+---
+
+<MainLayout title="Photo Credits" description="Photographers and licences for the images used on this website.">
+  <section class="container-x max-w-5xl! py-16">
+    <h1 class="display-title">Photo credits</h1>
+    <p class="mt-5 max-w-2xl leading-relaxed text-muted">
+      Photographs are used under the open licences listed below. They have been resized and compressed, are cropped in
+      places on this site, and some appear within packaging concepts. Shared adaptations of CC BY-SA images carry the same
+      licence. Photographers do not endorse FUTURE FOODS.
+    </p>
+    <ul class="mt-12 grid gap-4 md:grid-cols-2">
+      {
+        credits.map((credit) => {
+          const href = licenceUrl(credit.license);
+          return (
+            <li class="flex gap-4 rounded-2xl bg-cream-50 p-3">
+              <Image src={photo(credit.file.replace('.jpg', ''))} alt="" width={192} height={192} fit="cover" class="h-24 w-24 shrink-0 rounded-xl object-cover" />
+              <div class="min-w-0 text-sm">
+                <a href={credit.url} target="_blank" rel="noopener noreferrer" class="line-clamp-2 font-bold break-words hover:underline">
+                  {credit.title}
+                </a>
+                <p class="mt-1 line-clamp-2 text-muted">{credit.creator} · {credit.source}</p>
+                <p class="mt-1 text-xs font-bold">
+                  {href ? (
+                    <a href={href} target="_blank" rel="license noopener noreferrer" class="underline underline-offset-2">{credit.license}</a>
+                  ) : (
+                    credit.license
+                  )}
+                </p>
+              </div>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+</MainLayout>

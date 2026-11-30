@@ -1,0 +1,142 @@
+---
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/fraunces/opsz-italic.css';
+import '@fontsource-variable/manrope/index.css';
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+import CartDrawer from '../components/CartDrawer.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import FloatingActions from '../components/FloatingActions.astro';
+import { SITE, SOCIAL } from '../consts';
+import { categoryLabel, products } from '../data/products';
+import { pack } from '../lib/images';
+import fraunces from '@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2?url';
+import manrope from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** Path under /public or an absolute URL. */
+  image?: string;
+  /** Set when the page begins with a dark hero behind the navbar. */
+  overlayNav?: boolean;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  title,
+  description = SITE.description,
+  image = SITE.ogImage,
+  overlayNav = false,
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const pageTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} | ${SITE.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+
+const catalogue = await Promise.all(
+  products.map(async (p) => ({
+    slug: p.slug,
+    name: p.name,
+    short: p.short,
+    category: categoryLabel(p.category),
+    price: p.price,
+    weight: p.weight,
+    tone: p.tone,
+    image: (await getImage({ src: pack(p.slug), width: 240, format: 'webp' })).src,
+    url: `/products/${p.slug}`,
+  })),
+);
+// Escape "<" so JSON can never close its own script element.
+const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+
+const organisation = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: SITE.name,
+  slogan: SITE.tagline,
+  url: new URL('/', Astro.site).href,
+  logo: new URL('/apple-touch-icon.png', Astro.site).href,
+  sameAs: Object.values(SOCIAL),
+};
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <link rel="preload" href={fraunces} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={manrope} as="font" type="font/woff2" crossorigin />
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical.href} />}
+    <meta name="theme-color" content="#12261a" />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:locale" content={SITE.locale} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={ogImage.href} />
+    <meta property="og:image:alt" content={`${SITE.name}: ${SITE.tagline}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage.href} />
+
+    <script type="application/ld+json" is:inline set:html={safeJson(organisation)} />
+    {jsonLd && <script type="application/ld+json" is:inline set:html={safeJson(jsonLd)} />}
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        // A skipped page transition is harmless; don't surface it as an error.
+        for (const type of ['pageswap', 'pagereveal']) {
+          addEventListener(type, (event) => {
+            event.viewTransition?.ready.catch(() => {});
+            event.viewTransition?.finished.catch(() => {});
+          });
+        }
+        if (!window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+        root.classList.add('motion');
+        // If the animation script never arrives, show everything.
+        setTimeout(() => {
+          if (!window.__ffMotionReady) root.classList.remove('motion');
+        }, 4000);
+      })();
+    </script>
+  </head>
+  <body class="min-h-screen overflow-x-clip">
+    <div class="page-loader" aria-hidden="true"></div>
+
+    <a href="#main" class="fixed top-3 left-3 z-[60] -translate-y-24 rounded-full bg-gold px-5 py-3 text-sm font-bold text-forest-950 focus:translate-y-0">
+      Skip to content
+    </a>
+
+    <Navbar overlay={overlayNav} />
+    <main id="main" tabindex="-1" class:list={['outline-none', { 'pt-[5.25rem]': !overlayNav }]}>
+      <slot />
+    </main>
+    <Footer />
+    <CartDrawer />
+    <SearchDialog />
+    <FloatingActions />
+
+    <script type="application/json" id="ff-catalogue" is:inline set:html={safeJson(catalogue)} />
+    <script>
+      import '../scripts/ui';
+      import '../scripts/animations';
+    </script>
+  </body>
+</html>

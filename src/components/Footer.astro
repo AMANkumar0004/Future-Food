@@ -1,0 +1,102 @@
+---
+import Logo from './Logo.astro';
+import Newsletter from './Newsletter.astro';
+import SocialIcon from './SocialIcon.astro';
+import { CATEGORIES } from '../data/products';
+import { CONTACT, SITE, SOCIAL } from '../consts';
+
+const columns = [
+  {
+    title: 'Quick Links',
+    links: [
+      { label: 'Home', href: '/' },
+      { label: 'Our Story', href: '/our-story' },
+      { label: 'Our Team', href: '/our-story#team' },
+      { label: 'Why Millets?', href: '/#why-millets' },
+      { label: 'Our Process', href: '/our-story#process' },
+    ],
+  },
+  {
+    title: 'Products',
+    links: [
+      { label: 'All Products', href: '/products' },
+      ...CATEGORIES.map((c) => ({ label: c.label, href: `/products?category=${c.id}` })),
+    ],
+  },
+  {
+    title: 'Customer Support',
+    links: [
+      { label: 'Contact Us', href: '/contact' },
+      { label: 'FAQs', href: '/contact#faq' },
+      { label: 'Shipping & Delivery', href: '/contact#shipping' },
+      { label: 'Returns', href: '/contact#returns' },
+      { label: 'Photo Credits', href: '/credits' },
+    ],
+  },
+];
+const year = new Date().getFullYear();
+---
+
+<footer class="on-dark no-print relative overflow-hidden bg-forest-950 text-cream">
+  <div class="container-x">
+    <div class="grid items-center gap-8 border-b border-cream/12 py-14 lg:grid-cols-2 lg:py-20">
+      <div data-reveal>
+        <p class="eyebrow">Newsletter</p>
+        <h2 class="mt-4 max-w-lg text-3xl font-medium sm:text-4xl">Fresh recipes and grain stories, now and then.</h2>
+      </div>
+      <div data-reveal><Newsletter /></div>
+    </div>
+
+    <div class="grid gap-12 py-16 sm:grid-cols-3 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
+      <div class="sm:col-span-3 lg:col-span-1">
+        <Logo />
+        <p class="mt-5 font-display text-2xl text-gold italic">{SITE.tagline}</p>
+        <p class="mt-3 max-w-xs text-sm leading-relaxed text-cream/70">
+          Traditional Indian grains, brought back to everyday kitchens.
+        </p>
+        <address class="mt-5 text-sm leading-relaxed text-cream/70 not-italic">
+          <a href={`mailto:${CONTACT.email}`} class="link-underline">{CONTACT.email}</a><br />
+          <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} class="link-underline">{CONTACT.phone}</a>
+        </address>
+        <ul class="mt-6 flex gap-2" aria-label="Social media">
+          <li>
+            <a href={SOCIAL.instagram} target="_blank" rel="noopener noreferrer" class="icon-btn border border-cream/20 hover:bg-gold! hover:text-forest-950" aria-label="Instagram (opens in a new tab)">
+              <SocialIcon name="instagram" />
+            </a>
+          </li>
+          <li>
+            <a href={SOCIAL.facebook} target="_blank" rel="noopener noreferrer" class="icon-btn border border-cream/20 hover:bg-gold! hover:text-forest-950" aria-label="Facebook (opens in a new tab)">
+              <SocialIcon name="facebook" />
+            </a>
+          </li>
+          <li>
+            <a href="/contact#whatsapp" class="icon-btn border border-cream/20 hover:bg-gold! hover:text-forest-950" aria-label="WhatsApp contact">
+              <SocialIcon name="whatsapp" />
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      {
+        columns.map((column) => (
+          <nav aria-label={column.title}>
+            <h2 class="font-sans! text-xs font-extrabold tracking-[0.2em] text-gold uppercase">{column.title}</h2>
+            <ul class="mt-5 space-y-3 text-sm text-cream/80">
+              {column.links.map((link) => (
+                <li>
+                  <a href={link.href} class="link-underline hover:text-cream">{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))
+      }
+    </div>
+
+    <div class="flex flex-col gap-2 border-t border-cream/12 py-7 pr-20 text-xs text-cream/60 sm:flex-row sm:justify-between sm:pr-24">
+      <p>© {year} {SITE.name}. All rights reserved.</p>
+      <p>Product details, prices, ratings and reviews shown are samples.</p>
+    </div>
+  </div>
+  <div aria-hidden="true" class="pointer-events-none -mb-[0.22em] text-center font-display text-[11.6vw] leading-none font-semibold whitespace-nowrap text-cream/5 select-none before:content-['FUTURE_FOODS']"></div>
+</footer>

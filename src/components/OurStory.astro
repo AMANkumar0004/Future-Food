@@ -1,0 +1,66 @@
+---
+import { Image } from 'astro:assets';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import SectionHeading from './SectionHeading.astro';
+import GrainShape from './GrainShape.astro';
+import { photo } from '../lib/images';
+
+interface Props {
+  /** Where the "Learn More" button leads. */
+  href?: string;
+}
+const { href = '/our-story' } = Astro.props;
+---
+
+<section id="story" class="section relative overflow-hidden" aria-labelledby="story-title">
+  <div class="container-x grid items-center gap-16 lg:grid-cols-2 lg:gap-24">
+    <div class="relative pb-20 sm:pb-24" data-parallax-scope>
+      <div class="absolute -top-8 -left-8 h-48 w-48 rounded-[55%_45%_60%_40%] bg-gold/35" data-parallax="0.35" aria-hidden="true"></div>
+      <figure class="relative">
+        <div class="aspect-[4/5] overflow-hidden rounded-[2rem] rounded-tr-[9rem] shadow-soft" data-image-reveal>
+          <Image
+            src={photo('farmers-bajra')} quality={55}
+            alt="Two farmers in white standing proudly in a tall bajra field"
+            widths={[480, 800, 1200]}
+            sizes="(min-width: 1024px) 600px, 92vw"
+            class="h-full w-full object-cover"
+          />
+        </div>
+      </figure>
+      <div class="absolute right-0 bottom-0 w-[48%] sm:-right-6" data-parallax="0.28">
+        <div class="aspect-square overflow-hidden rounded-full border-[10px] border-cream shadow-lift" data-image-reveal>
+          <Image
+            src={photo('bhakri')} quality={55}
+            alt="Freshly cooked millet bhakri flatbreads"
+            widths={[240, 400, 640]}
+            sizes="(min-width: 1024px) 300px, 46vw"
+            class="h-full w-full object-cover"
+          />
+        </div>
+      </div>
+      <GrainShape variant="sprig" class="float absolute bottom-2 left-4 h-32 -rotate-12 text-olive sm:h-40" />
+    </div>
+
+    <div>
+      <SectionHeading id="story-title" eyebrow="Our Story" title="ROOTED IN TRADITION. MADE FOR TOMORROW." />
+      <div class="mt-7 space-y-5 text-base leading-relaxed text-muted sm:text-lg">
+        <p data-reveal>
+          Not so long ago, millets were everyday food in many Indian homes. A bhakri off the griddle, a warm bowl of ragi in the
+          morning, laddoos rolled for the festive season.
+        </p>
+        <p data-reveal>
+          As kitchens changed, these grains slipped to the back of the shelf. FUTURE FOODS exists to bring them forward again, in
+          forms that fit the way we cook and eat today.
+        </p>
+      </div>
+      <blockquote class="mt-8 border-l-2 border-terracotta pl-6" data-reveal="left">
+        <p class="font-display text-2xl leading-snug text-forest-700 italic sm:text-3xl">
+          “Traditional Indian nutrition, reimagined for the future.”
+        </p>
+      </blockquote>
+      <div class="mt-10" data-reveal>
+        <a href={href} class="btn">Learn More <ArrowRight class="arrow" size={18} aria-hidden="true" /></a>
+      </div>
+    </div>
+  </div>
+</section>

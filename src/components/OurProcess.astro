@@ -1,0 +1,67 @@
+---
+import Wheat from '@lucide/astro/icons/wheat';
+import ScanSearch from '@lucide/astro/icons/scan-search';
+import Sun from '@lucide/astro/icons/sun';
+import Package from '@lucide/astro/icons/package';
+import Truck from '@lucide/astro/icons/truck';
+import SectionHeading from './SectionHeading.astro';
+
+const steps = [
+  { icon: Wheat, title: 'Carefully Selected Grains', text: 'We begin with millets chosen for freshness, cleanliness and flavour.' },
+  { icon: ScanSearch, title: 'Quality Inspection', text: 'Each lot is checked and cleaned to remove stones, husk and dust.' },
+  { icon: Sun, title: 'Natural Processing', text: 'Gentle drying, roasting and milling keep the character of the grain.' },
+  { icon: Package, title: 'Hygienic Packaging', text: 'Products are sealed in clean conditions to stay fresh on your shelf.' },
+  { icon: Truck, title: 'Delivered to Your Home', text: 'Packed securely and sent on its way to your kitchen.' },
+];
+---
+
+<section id="process" class="section bg-beige/55" aria-labelledby="process-title">
+  <div class="container-x">
+    <SectionHeading id="process-title" align="center" eyebrow="Our Process" title="From field to your family table." />
+
+    <div class="relative mt-16" data-process>
+      <!-- Connecting lines: horizontal on desktop, vertical below it -->
+      <div class="absolute top-10 right-[10%] left-[10%] hidden h-0.5 bg-forest-700/15 lg:block" aria-hidden="true">
+        <div class="h-full w-full origin-left bg-terracotta" data-process-line="horizontal"></div>
+      </div>
+      <div class="absolute top-10 bottom-16 left-10 w-0.5 -translate-x-1/2 bg-forest-700/15 lg:hidden" aria-hidden="true">
+        <div class="h-full w-full origin-top bg-terracotta" data-process-line="vertical"></div>
+      </div>
+
+      <ol class="relative grid gap-10 lg:grid-cols-5 lg:gap-6">
+        {
+          steps.map((step, i) => (
+            <li data-process-step class="step flex gap-6 lg:flex-col lg:items-center lg:gap-0 lg:text-center">
+              <span class="marker grid h-20 w-20 shrink-0 place-items-center rounded-full border border-forest-700/20 bg-cream-50 text-forest-700">
+                <step.icon size={30} stroke-width={1.5} aria-hidden="true" />
+              </span>
+              <div data-reveal class="pt-1 lg:pt-7">
+                <p class="font-display text-lg text-terracotta italic">0{i + 1}</p>
+                <h3 class="mt-1 text-xl leading-tight font-medium">{step.title}</h3>
+                <p class="mt-2 max-w-sm text-sm leading-relaxed text-muted lg:max-w-52">{step.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .marker {
+    transition:
+      background-color 0.5s,
+      color 0.5s,
+      border-color 0.5s,
+      scale 0.6s var(--ease-organic),
+      box-shadow 0.5s;
+  }
+  .step.is-active .marker {
+    background: var(--color-forest-700);
+    border-color: var(--color-forest-700);
+    color: var(--color-gold-light);
+    scale: 1.08;
+    box-shadow: 0 0 0 8px rgb(138 154 91 / 0.22);
+  }
+</style>

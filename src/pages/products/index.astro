@@ -1,0 +1,39 @@
+---
+import MainLayout from '../../layouts/MainLayout.astro';
+import PageHero from '../../components/PageHero.astro';
+import ProductGrid from '../../components/ProductGrid.astro';
+import { products } from '../../data/products';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: products.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: p.name,
+    url: new URL(`/products/${p.slug}`, Astro.site).href,
+  })),
+};
+---
+
+<MainLayout
+  title="Our Products"
+  description="Browse FUTURE FOODS millet flours, breakfast mixes, snacks and healthy mixes made with ragi, bajra, jowar and more."
+  overlayNav
+  jsonLd={jsonLd}
+>
+  <PageHero
+    crumb="Our Products"
+    eyebrow="The Pantry"
+    title="Millets, made delicious."
+    text={`${products.length} wholesome ways to bring traditional grains to your table.`}
+    image="millet-basket"
+  />
+  <section class="section pt-12!" aria-labelledby="all-products">
+    <div class="container-x">
+      <h2 id="all-products" class="sr-only">All products</h2>
+      <ProductGrid layout="grid" />
+      <p class="mt-10 text-center text-xs text-muted">Packaging concepts with representative photography. Prices and ratings are samples.</p>
+    </div>
+  </section>
+</MainLayout>
