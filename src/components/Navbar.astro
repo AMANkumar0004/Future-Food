@@ -38,7 +38,7 @@ const { overlay = false } = Astro.props;
       </ul>
     </nav>
 
-    <div class="flex items-center gap-0.5">
+    <div class="flex items-center min-[380px]:gap-0.5 max-[379px]:[&>.icon-btn]:w-10">
       <button type="button" class="icon-btn" data-open="search-dialog" aria-label="Search products" aria-haspopup="dialog">
         <Search size={20} stroke-width={1.8} aria-hidden="true" />
       </button>
